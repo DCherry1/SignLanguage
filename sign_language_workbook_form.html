@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Language Workbook Order Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        
+        thead {
+            background: #667eea;
+            color: white;
+        }
+        
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        td {
+            padding: 12px;
+            font-size: 14px;
+        }
+        
+        .name-cell {
+            font-weight: 500;
+        }
+        
+        .code-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #e8f4f8;
+            color: #667eea;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+        
+        input[type="number"] {
+            width: 70px;
+            padding: 6px;
+            border: 2px solid #e0e0e0;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button.secondary {
+            background: #6c757d;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sign Language Workbook Order Form</h1>
+        <p class="subtitle">Walk Courageously With God - Sign Language Workbook (wcgwb)</p>
+        
+        <div class="controls">
+            <input type="text" class="search-box" id="searchBox" placeholder="Search by name..." onkeyup="filterTable()">
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-number" id="totalPeople">0</div>
+                    <div class="stat-label">Total People</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="totalWorkbooks">0</div>
+                    <div class="stat-label">Total Workbooks</div>
+                </div>
+            </div>
+        </div>
+        
+        <table id="orderTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Codes</th>
+                    <th>Workbook (wcgwb)</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+        
+        <div class="button-group">
+            <button onclick="generateReport()">Generate Report</button>
+            <button class="secondary" onclick="resetAll()">Reset All</button>
+        </div>
+    </div>
+    
+    <script>
+        let people = [
+            {name: "Jenna Alexander", codes: ["PUB"]},
+            {name: "Jonathan Alexander", codes: ["E"]},
+            {name: "Irene Balsmeyer", codes: ["PUB"]},
+            {name: "Ben Barrett", codes: ["PUB"]},
+            {name: "Debby Barrett", codes: ["PUB"]},
+            {name: "Josiah Barrett", codes: ["PUB"]},
+            {name: "Lisa Barrett", codes: ["PUB"]},
+            {name: "Rolland Barrett", codes: ["PUB"]},
+            {name: "Janice Batdorf", codes: ["PUB"]},
+            {name: "Sharon Benore", codes: ["PUB", "AP"]},
+            {name: "Janice Bergmooser", codes: ["UBP"]},
+            {name: "Aiden Bickley", codes: ["PUB", "RP"]},
+            {name: "Lucas Bickley", codes: ["PUB"]},
+            {name: "Matthew Bickley", codes: ["E"]},
+            {name: "Tiffany Bickley", codes: ["PUB", "RP"]},
+            {name: "Beth Bijarro", codes: ["PUB", "AP"]},
+            {name: "James Black", codes: ["PUB", "AP"]},
+            {name: "Judith Boberg", codes: ["PUB"]},
+            {name: "Tina Bomia", codes: ["PUB"]},
+            {name: "David Bondy", codes: ["MS"]},
+            {name: "Diane Bondy", codes: ["PUB", "AP"]},
+            {name: "Emily Bondy", codes: ["PUB"]},
+            {name: "Julie Bonin", codes: ["PUB"]},
+            {name: "Alice Boudrie", codes: ["PUB"]},
+            {name: "Jeffery Boudrie", codes: ["MS"]},
+            {name: "Tracy Boudrie", codes: ["PUB"]},
+            {name: "John Branan", codes: ["PUB"]},
+            {name: "John L Branan", codes: ["PUB"]},
+            {name: "Julie Branan", codes: ["PUB"]},
+            {name: "Eric Branan", codes: ["UBP"]},
+            {name: "David Cherry", codes: ["E", "RP"]},
+            {name: "Gayle Cherry", codes: ["PUB", "RP"]},
+            {name: "Jeffrey Christie", codes: ["PUB"]},
+            {name: "Chuck Cinkowski", codes: ["E", "RP"]},
+            {name: "Lori Cinkowski", codes: ["PUB", "RP"]},
+            {name: "Keya Collins", codes: ["PUB"]},
+            {name: "Leah Collins", codes: ["PUB"]},
+            {name: "Derrick Colon", codes: ["MS"]},
+            {name: "Scott Coulter", codes: ["PUB"]},
+            {name: "Andre Daniels", codes: ["MS", "RP"]},
+            {name: "Keisha Daniels", codes: ["PUB", "RP"]},
+            {name: "Javonte Dee", codes: ["MS"]},
+            {name: "Kevin DeWilde", codes: ["PUB"]},
+            {name: "Irene DeWilde", codes: ["PUB"]},
+            {name: "Lolita Dunn", codes: ["PUB"]},
+            {name: "Carol Dusseau", codes: ["PUB"]},
+            {name: "Duane Dussia", codes: ["MS"]},
+            {name: "Ellis Dussia", codes: ["PUB"]},
+            {name: "Mary Dussia", codes: ["PUB"]},
+            {name: "Steve Dussia", codes: ["PUB"]},
+            {name: "Marvin Dussia", codes: ["PUB"]},
+            {name: "Juanita Fish", codes: ["PUB"]},
+            {name: "Carrie Fraley", codes: ["UBP"]},
+            {name: "Teresa Fraunhoffer", codes: ["PUB"]},
+            {name: "Marsha Goins", codes: ["PUB"]},
+            {name: "Rose Gonzales", codes: ["PUB"]},
+            {name: "Andrea Gross", codes: ["PUB"]},
+            {name: "Carol Gross", codes: ["PUB"]},
+            {name: "David Gross", codes: ["E"]},
+            {name: "John Gross", codes: ["PUB"]},
+            {name: "Margaret Hall", codes: ["PUB", "RP"]},
+            {name: "Christina Hill", codes: ["PUB"]},
+            {name: "Mary Ann Hill", codes: ["PUB"]},
+            {name: "Louella Howerton", codes: ["PUB"]},
+            {name: "Marion Johnson", codes: ["PUB"]},
+            {name: "Jacki Jones Jr.", codes: ["PUB"]},
+            {name: "Jason Kismarton", codes: ["PUB"]},
+            {name: "Natalie Kismarton", codes: ["PUB"]},
+            {name: "Adam Klotz", codes: ["PUB"]},
+            {name: "Maria Klotz", codes: ["PUB"]},
+            {name: "Dennis Knab", codes: ["PUB"]},
+            {name: "Cathy Knab", codes: ["PUB"]},
+            {name: "Rylan Koenig", codes: ["UBP"]},
+            {name: "Tina Larkins", codes: ["PUB"]},
+            {name: "Laura Leege", codes: ["PUB"]},
+            {name: "Carl Leveret", codes: ["PUB"]},
+            {name: "Madigan Leveret", codes: ["PUB"]},
+            {name: "Melissa Lewis", codes: ["PUB"]},
+            {name: "Ann Lucio", codes: ["PUB", "RP"]},
+            {name: "Hannah Lucio", codes: ["PUB", "RP"]},
+            {name: "Obadiah Lucio", codes: ["PUB"]},
+            {name: "Virginia Carol Marr", codes: ["PUB"]},
+            {name: "Mackenzie Masson", codes: ["PUB"]},
+            {name: "Andrew Migliore", codes: ["MS"]},
+            {name: "Lisa Migliore", codes: ["PUB"]},
+            {name: "Joseph Mosley", codes: ["PUB"]},
+            {name: "Jacob Neagley", codes: ["E", "RP"]},
+            {name: "Michele Neagley", codes: ["PUB", "RP"]},
+            {name: "Bonnie Ord", codes: ["PUB", "RP"]},
+            {name: "David Ord", codes: ["E", "RP"]},
+            {name: "Delphine Pacheco", codes: ["PUB", "AP"]},
+            {name: "David Parrott", codes: ["PUB"]},
+            {name: "Sharon Parrott", codes: ["PUB"]},
+            {name: "David Payment", codes: ["PUB"]},
+            {name: "Melanie Payment", codes: ["PUB"]},
+            {name: "Robert Pietrangelo", codes: ["PUB"]},
+            {name: "Dennis Polczynski", codes: ["PUB"]},
+            {name: "Kriste Poley", codes: ["PUB"]},
+            {name: "Madison Poley", codes: ["PUB"]},
+            {name: "Sydney Poley", codes: ["UBP"]},
+            {name: "Cathy Portillo", codes: ["PUB", "RP"]},
+            {name: "Pete Portillo Jr.", codes: ["E", "RP"]},
+            {name: "Esther Poulin", codes: ["PUB"]},
+            {name: "Elizabeth Pree", codes: ["PUB"]},
+            {name: "John Pribyl", codes: ["PUB"]},
+            {name: "William Rader", codes: ["PUB"]},
+            {name: "Diane Ray", codes: ["PUB"]},
+            {name: "Terry Reno", codes: ["PUB"]},
+            {name: "Katie Rigdon", codes: ["PUB"]},
+            {name: "Dawson Rojem", codes: ["PUB"]},
+            {name: "Marcia Rojem", codes: ["PUB"]},
+            {name: "Steven Schwarze", codes: ["E"]},
+            {name: "Veronica Schwarze", codes: ["PUB", "RP"]},
+            {name: "Dion Scott", codes: ["UBP"]},
+            {name: "Dottie Segur", codes: ["PUB"]},
+            {name: "Jamie Segur", codes: ["PUB"]},
+            {name: "Larry Segur", codes: ["PUB"]},
+            {name: "Mea-Tche Siddell", codes: ["PUB"]},
+            {name: "Olivia Siddell", codes: ["PUB"]},
+            {name: "Julia Sinclair", codes: ["PUB"]},
+            {name: "Christina Smith", codes: ["PUB"]},
+            {name: "Daniel Smith", codes: ["E"]},
+            {name: "Deidre Smith", codes: ["PUB"]},
+            {name: "Jaclyn Smith", codes: ["PUB", "RP"]},
+            {name: "Keith Smith", codes: ["MS", "RP"]},
+            {name: "Michelle Smith", codes: ["PUB"]},
+            {name: "Rebecca Smith", codes: ["PUB"]},
+            {name: "Ruth Smith", codes: ["PUB", "RP"]},
+            {name: "Taylor Smith", codes: ["UBP"]},
+            {name: "Armetta Spivey", codes: ["PUB", "AP"]},
+            {name: "Reggie Spivey", codes: ["MS"]},
+            {name: "Joe Stofka", codes: ["PUB"]},
+            {name: "Marie Strimpel", codes: ["PUB", "AP"]},
+            {name: "David Sutton", codes: ["E"]},
+            {name: "Eva Sutton", codes: ["PUB"]},
+            {name: "Robert Sutton", codes: ["PUB"]},
+            {name: "Marvin Taylor", codes: ["PUB"]},
+            {name: "Gloria Trouten", codes: ["PUB"]},
+            {name: "Wayne Trouten", codes: ["E"]},
+            {name: "Elizabeth Tucker", codes: ["PUB"]},
+            {name: "Scott Tucker", codes: ["PUB"]},
+            {name: "Betty Tylutki", codes: ["PUB"]},
+            {name: "Norm Tylutki", codes: ["MS"]},
+            {name: "Amy Volpi", codes: ["PUB"]},
+            {name: "Connie Volpi", codes: ["PUB", "AP"]},
+            {name: "Mark Volpi", codes: ["PUB"]},
+            {name: "Hayden Volpi", codes: ["UBP"]},
+            {name: "Chris Weaver", codes: ["PUB"]},
+            {name: "Esteva Westfall", codes: ["PUB", "RP"]},
+            {name: "David Whitaker", codes: ["PUB"]},
+            {name: "Linda Whitaker", codes: ["PUB"]},
+            {name: "Phyllis Wittkop", codes: ["PUB"]},
+            {name: "Emma Young", codes: ["PUB"]}
+        ];
+        
+        // Sort alphabetically by last name, then first name
+        people.sort((a, b) => {
+            const nameA = a.name.split(' ').reverse().join(' ').toLowerCase();
+            const nameB = b.name.split(' ').reverse().join(' ').toLowerCase();
+            return nameA.localeCompare(nameB);
+        });
+        
+        function initTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            people.forEach((person, index) => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td class="name-cell">${person.name}</td>
+                    <td>${person.codes.map(code => `<span class="code-badge">${code}</span>`).join('')}</td>
+                    <td><input type="number" min="0" value="0" id="wcgwb-${index}" onchange="updateStats()"></td>
+                `;
+            });
+            
+            updateStats();
+        }
+        
+        function updateStats() {
+            let totalWorkbooks = 0;
+            
+            people.forEach((person, index) => {
+                const wcgwb = parseInt(document.getElementById(`wcgwb-${index}`).value) || 0;
+                totalWorkbooks += wcgwb;
+            });
+            
+            document.getElementById('totalPeople').textContent = people.length;
+            document.getElementById('totalWorkbooks').textContent = totalWorkbooks;
+        }
+        
+        function filterTable() {
+            const search = document.getElementById('searchBox').value.toLowerCase();
+            const rows = document.getElementById('tableBody').getElementsByTagName('tr');
+            
+            for (let row of rows) {
+                const name = row.cells[0].textContent.toLowerCase();
+                row.style.display = name.includes(search) ? '' : 'none';
+            }
+        }
+        
+        function generateReport() {
+            let report = 'SIGN LANGUAGE WORKBOOK ORDER REPORT\n';
+            report += 'Walk Courageously With God - Sign Language Workbook\n';
+            report += '='.repeat(60) + '\n\n';
+            
+            let hasOrders = false;
+            
+            people.forEach((person, index) => {
+                const wcgwb = parseInt(document.getElementById(`wcgwb-${index}`).value) || 0;
+                
+                if (wcgwb > 0) {
+                    hasOrders = true;
+                    report += `${person.name}: ${wcgwb}\n`;
+                }
+            });
+            
+            if (!hasOrders) {
+                alert('No orders have been entered yet.');
+                return;
+            }
+            
+            const totalWorkbooks = parseInt(document.getElementById('totalWorkbooks').textContent);
+            
+            report += '\n' + '='.repeat(60) + '\n';
+            report += 'SUMMARY\n';
+            report += `Total Sign Language Workbooks: ${totalWorkbooks}\n`;
+            
+            alert(report);
+            console.log(report);
+        }
+        
+        function resetAll() {
+            if (confirm('Are you sure you want to reset all quantities to zero?')) {
+                people.forEach((person, index) => {
+                    document.getElementById(`wcgwb-${index}`).value = 0;
+                });
+                updateStats();
+            }
+        }
+        
+        initTable();
+    </script>
+</body>
+</html>
